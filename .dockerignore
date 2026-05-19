@@ -31,3 +31,4 @@ server/internal/storage/log_*
 web/node_modules/
 web/.npm/
 web/package-lock.json
+web/dist/

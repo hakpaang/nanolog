@@ -88,7 +88,7 @@ cd nanolog/server
 | :--- | :--- | :--- |
 | `--port` | 服务的监听端口 | `8080` |
 | `--data` | 数据文件、密钥及元数据存储目录 | `./data` |
-| `--web` | 静态网页资源目录 | `../web` |
+| `Web UI` | 前端已内嵌在二进制中，无需额外静态目录 | N/A |
 | `--key` | 手动指定 Master Key 文件路径 | `<data>/.nanolog.key` |
 | `--role` | 服务器角色 (`standalone`\|`console`\|`ingester`) | `standalone` |
 | `--data-nodes` | 数据节点列表 (仅用于 console 角色) | (空) |

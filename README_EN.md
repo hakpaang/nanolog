@@ -88,7 +88,7 @@ cd nanolog/server
 | :--- | :--- | :--- |
 | `--port` | HTTP listening port | `8080` |
 | `--data` | Directory for data, keys, and metadata | `./data` |
-| `--web` | Directory for static web assets | `../web` |
+| `Web UI` | Frontend assets are embedded in the binary; no external static directory required | N/A |
 | `--key` | Manual path to Master Key file | `<data>/.nanolog.key` |
 | `--role` | Server role (`standalone`\|`console`\|`ingester`) | `standalone` |
 | `--data-nodes` | List of data nodes (console role only) | (empty) |

@@ -21,6 +21,7 @@ import (
 	"github.com/coffersTech/nanolog/server/internal/controller"
 	"github.com/coffersTech/nanolog/server/internal/engine"
 	"github.com/coffersTech/nanolog/server/internal/registry"
+	"github.com/coffersTech/nanolog/server/internal/ui"
 	"github.com/valyala/fastjson"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -35,7 +36,6 @@ type UserSession struct {
 type IngestServer struct {
 	queryEngine   *engine.QueryEngine
 	metaStore     *controller.Store
-	webDir        string // Directory for static web files
 	dataDir       string // Directory for log data
 	sessions      map[string]UserSession
 	sessionsMu    sync.RWMutex
@@ -48,11 +48,10 @@ type IngestServer struct {
 	registry      *registry.Store
 }
 
-func NewIngestServer(qe *engine.QueryEngine, ms *controller.Store, webDir string, dataDir string, role string, aggregator *cluster.Aggregator, reg *registry.Store) *IngestServer {
+func NewIngestServer(qe *engine.QueryEngine, ms *controller.Store, dataDir string, role string, aggregator *cluster.Aggregator, reg *registry.Store) *IngestServer {
 	return &IngestServer{
 		queryEngine: qe,
 		metaStore:   ms,
-		webDir:      webDir,
 		dataDir:     dataDir,
 		sessions:    make(map[string]UserSession),
 		role:        role,
@@ -109,11 +108,9 @@ func (s *IngestServer) RegisterConsoleRoutes(mux *http.ServeMux) {
 	mux.Handle("/api/stats", s.AuthMiddleware(http.HandlerFunc(s.handleStats)))
 	mux.Handle("/api/context", s.AuthMiddleware(http.HandlerFunc(s.handleContext)))
 
-	// Static file serving for web directory
-	if s.webDir != "" {
-		fs := http.FileServer(http.Dir(s.webDir))
-		mux.Handle("/", fs)
-	}
+	// Static file serving from embedded frontend assets.
+	fs := http.FileServer(http.FS(ui.StaticFS))
+	mux.Handle("/", fs)
 
 	// Registry Routes (if enabled)
 	if s.registry != nil {

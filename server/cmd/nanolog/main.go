@@ -27,7 +27,6 @@ func main() {
 	port := flag.Int("port", 8088, "HTTP port to listen on")
 	retentionStr := flag.String("retention", "168h", "Data retention duration (e.g. 72h, 7d)")
 	dataDir := flag.String("data", "../data", "Directory to store .nano files")
-	webDir := flag.String("web", "../web", "Directory for static web files")
 	keyPath := flag.String("key", "", "Path to the master key file (defaults to <data>/.nanolog.key)")
 	role := flag.String("role", "standalone", "Server role: standalone, console, ingester")
 	dataNodes := flag.String("data-nodes", "", "Comma-separated list of data node URLs (for console role)")
@@ -91,7 +90,7 @@ func main() {
 			if *resetPass == "" {
 				log.Fatal("Error: --reset-password-val must be provided with --reset-password-user")
 			}
-			
+
 			hash, err := bcrypt.GenerateFromPassword([]byte(*resetPass), bcrypt.DefaultCost)
 			if err != nil {
 				log.Fatalf("Failed to hash password: %v", err)
@@ -137,7 +136,7 @@ func main() {
 
 	// 4. Initialize Aggregator for Console role
 	aggregator := cluster.NewAggregator(dataNodeList)
-	
+
 	// 5. Initialize Registry (Standalone or Console)
 	var regStore *registry.Store
 	if *role == "standalone" || *role == "console" {
@@ -147,17 +146,17 @@ func main() {
 	}
 
 	// 6. Initialize IngestServer
-	srv := server.NewIngestServer(qe, metaStore, *webDir, *dataDir, *role, aggregator, regStore)
-	
+	srv := server.NewIngestServer(qe, metaStore, *dataDir, *role, aggregator, regStore)
+
 	// Register Handshake Route manually for now (since IngestServer doesn't encapsulate it yet)
 	// Ideally IngestServer should accept additional handlers or we register it to srv's mux?
 	// But srv.Start creates a NEW mux. We need to register it INSIDE IngestServer or pass it?
 	// Wait, IngestServer.Start creates the mux locally. I can't register external handlers easily unless I modify IngestServer to expose registration or do it inside IngestServer.
 	// For now, let's keep it simple: Use IngestServer to handle registry? No, separation of concerns.
 	// We need to modify IngestServer to Register Registry routes.
-	
+
 	addr := fmt.Sprintf(":%d", *port)
-	_ = adminAddr 
+	_ = adminAddr
 
 	// 4. Start HTTP Server in a goroutine
 	go func() {
